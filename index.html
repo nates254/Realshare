@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Realshare | Kenya Connects</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0b1020;color:white}
+header{background:#121a2d;padding:17px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5;border-bottom:1px solid #26334c}
+.logo{font-size:24px;font-weight:bold;color:#39d6a3}
+.logo span{color:white}
+button{border:0;border-radius:9px;padding:11px 15px;background:#19b987;color:#06140f;font-weight:bold;cursor:pointer}
+nav{display:flex;gap:9px;overflow:auto;padding:12px;background:#121a2d}
+nav button{background:#26334c;color:white;white-space:nowrap}
+main{max-width:650px;margin:20px auto;padding:0 13px}
+.card{background:#151f33;border:1px solid #293650;border-radius:15px;padding:16px;margin-bottom:16px}
+h2{font-size:20px;margin-bottom:12px}
+input,textarea{width:100%;padding:13px;margin:8px 0;background:#0b1020;border:1px solid #34445f;border-radius:9px;color:white}
+textarea{resize:vertical;min-height:75px}
+.post-image{width:100%;max-height:420px;object-fit:cover;border-radius:10px;margin-top:12px}
+.actions{display:flex;gap:10px;margin-top:13px;flex-wrap:wrap}
+.actions button{background:#26334c;color:white}
+.actions button.liked{background:#19b987;color:#06140f}
+small{color:#aab8ce}
+#ai{border:1px solid #19b987}
+.hidden{display:none}
+footer{text-align:center;color:#8190a8;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">Real<span>share.</span></div>
+ <button onclick="show('ai')">✨ AI</button>
+</header>
+
+<nav>
+ <button onclick="show('home')">🏠 Home</button>
+ <button onclick="show('discover')">🔎 Discover</button>
+ <button onclick="show('create')">➕ Create</button>
+ <button onclick="show('profile')">👤 Profile</button>
+ <button onclick="show('ai')">🤖 AI Assistant</button>
+</nav>
+
+<main>
+
+<section id="home">
+ <div class="card">
+  <h2>🇰🇪 Welcome to Realshare</h2>
+  <p>Connect. Share. Discover Kenya.</p>
+  <small>A new home for Kenyan creators and communities.</small>
+ </div>
+ <div class="card">
+  <h2>🌍 What's happening?</h2>
+  <input id="quickPost" placeholder="Share something with Kenya...">
+  <button onclick="quickShare()">Share Post</button>
+ </div>
+ <div id="feed"></div>
+</section>
+
+<section id="create" class="hidden">
+ <div class="card">
+  <h2>➕ Create a post</h2>
+  <input id="author" placeholder="Your name">
+  <textarea id="postText" placeholder="What is happening?"></textarea>
+  <input type="file" id="postFile" accept="image/*">
+  <button onclick="publish()">Publish Post</button>
+ </div>
+</section>
+
+<section id="discover" class="hidden">
+ <div class="card">
+  <h2>🔎 Discover</h2>
+  <input id="search" placeholder="Search posts..." oninput="searchPosts()">
+  <div id="searchResults"></div>
+ </div>
+</section>
+
+<section id="profile" class="hidden">
+ <div class="card">
+  <h2>👤 My Profile</h2>
+  <input id="profileName" placeholder="Your name">
+  <textarea id="bio" placeholder="Write your bio"></textarea>
+  <button onclick="saveProfile()">Save Profile</button>
+  <p id="profileInfo" style="margin-top:15px"></p>
+ </div>
+</section>
+
+<section id="ai" class="hidden">
+ <div class="card">
+  <h2>🤖 Realshare AI</h2>
+  <p>Ask your AI assistant anything.</p>
+  <input id="aiQuestion" placeholder="Ask me something...">
+  <button onclick="askAI()">Ask AI</button>
+  <p id="aiAnswer" style="margin-top:15px"></p>
+  <small>Demo assistant: real AI connection will be added later.</small>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ 🇰🇪 Realshare — Built for Kenya.<br>
+ © 2026 Realshare
+</footer>
+
+<script>
+let posts=[];
+
+function show(id){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+}
+
+function publish(){
+ const name=document.getElementById('author').value.trim() || 'Guest';
+ const message=document.getElementById('postText').value.trim();
+ const file=document.getElementById('postFile').files[0];
+ if(!message && !file){alert('Write something or select a photo');return;}
+ const post={name,message,likes:0,comments:[],image:''};
+ if(file){
+  const reader=new FileReader();
+  reader.onload=e=>{post.image=e.target.result;posts.unshift(post);render();};
+  reader.readAsDataURL(file);
+ }else{
+  posts.unshift(post);render();
+ }
+ document.getElementById('postText').value='';
+ document.getElementById('postFile').value='';
+ show('home');
+}
+
+function quickShare(){
+ document.getElementById('postText').value=document.getElementById('quickPost').value;
+ document.getElementById('quickPost').value='';
+ show('create');
+}
+
+function render(){
+ const feed=document.getElementById('feed');
+ feed.innerHTML='';
+ posts.forEach((p,i)=>{
+  const card=document.createElement('div');
+  card.className='card';
+  const name=document.createElement('h3');
+  name.textContent='👤 '+p.name;
+  const message=document.createElement('p');
+  message.style.marginTop='12px';
+  message.textContent=p.message;
+  card.append(name,message);
+  if(p.image){
+   const img=document.createElement('img');
+   img.src=p.image;img.className='post-image';
+   card.append(img);
+  }
+  const actions=document.createElement('div');
+  actions.className='actions';
+  const like=document.createElement('button');
+  like.textContent='❤️ Like ('+p.likes+')';
+  like.onclick=()=>{p.likes++;render()};
+  const comment=document.createElement('button');
+  comment.textContent='💬 Comment';
+  comment.onclick=()=>{const c=prompt('Write a comment');if(c){p.comments.push(c);render()}};
+  const share=document.createElement('button');
+  share.textContent='↗ Share';
+  share.onclick=()=>{if(navigator.share)navigator.share({title:'Realshare',text:p.message});else alert(p.message)};
+  actions.append(like,comment,share);
+  card.append(actions);
+  p.comments.forEach(c=>{
+   const line=document.createElement('p');
+   line.textContent='💬 '+c;
+   line.style.marginTop='8px';
+   card.append(line);
+  });
+  feed.append(card);
+ });
+}
+
+function searchPosts(){
+ const q=document.getElementById('search').value.toLowerCase();
+ document.getElementById('searchResults').textContent=
+ posts.filter(p=>(p.message+' '+p.name).toLowerCase().includes(q))
+ .map(p=>p.name+': '+p.message).join('\n') || 'No matching posts yet.';
+}
+
+function saveProfile(){
+ const n=document.getElementById('profileName').value;
+ const b=document.getElementById('bio').value;
+ document.getElementById('profileInfo').textContent=n+' — '+b;
+}
+
+function askAI(){
+ const q=document.getElementById('aiQuestion').value.trim();
+ if(!q)return;
+ document.getElementById('aiAnswer').textContent=
+ 'Demo AI: You asked "'+q+'". Realshare AI connection will be activated when we connect a secure AI service.';
+}
+</script>
+</body>
+</html>
